@@ -248,7 +248,7 @@ updateProjectHeading();
 if(refresh)await Promise.all([fetchAllStatus(),fetchTodayCounts(),fetchBarCharts(),fetchClassComments()]);
 /*if(refresh&&overlay){const remaining=Math.max(0,2400-(Date.now()-transitionStarted));
 setTimeout(()=>{overlay.style.display='none';},remaining);
-}}*/
+}*/}
 function updateProjectHeading(){const h=document.querySelector('.area-title h2');
 if(h)h.textContent=`${activeProject} LIVE DASHBOARD`;
 }
