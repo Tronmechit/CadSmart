@@ -1,0 +1,7 @@
+{
+  "rotationSeconds": 20,
+  "projects": [
+    { "project": "NC0263", "enabled": true },
+    { "project": "NC0264", "enabled": false }
+  ]
+}
