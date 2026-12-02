@@ -32,7 +32,7 @@ const message = document.getElementById('message');
 
 launchButton.addEventListener('click', async () => {
   message.textContent = '';
-  dashboard.src = './DashboardTV1.html';
+  dashboard.src = './TV1.html';
   document.body.classList.add('dashboard-active');
   try {
     if (!document.documentElement.requestFullscreen) throw new Error('Fullscreen unavailable');
