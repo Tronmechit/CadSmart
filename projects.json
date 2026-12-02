@@ -3,7 +3,7 @@
   "projects": [
     { "project": "NC0263", "enabled": true },
     { "project": "NC0264", "enabled": true },
-    { "project": "NC0265", "enabled": true }
+    { "project": "NC0265", "enabled": true },
     { "project": "HE555", "enabled": true }
   ]
 }
