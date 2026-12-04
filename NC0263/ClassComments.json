@@ -1,24 +1,24 @@
 {
   "sections": {
     "HULL": {
-      "total": 120,
-      "cleared": 85
+      "total": 18,
+      "cleared": 10
     },
     "SOF": {
-      "total": 45,
-      "cleared": 30
+      "total": 52,
+      "cleared": 3
     },
     "AOF": {
-      "total": 60,
-      "cleared": 42
+      "total": 57,
+      "cleared": 13
     },
     "MOF": {
-      "total": 35,
-      "cleared": 20
+      "total": 205,
+      "cleared": 13
     },
     "EOF": {
-      "total": 25,
-      "cleared": 18
+      "total": 70,
+      "cleared": 11
     }
   }
 }
