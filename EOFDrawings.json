@@ -214,7 +214,7 @@
   "70185": {"drgNum": "DR-NC-0263-762-003", "rev": "A", "Drawing_Name": "RADIO TV ANTENA SYSTEM CABLE DIAGRAM", "Issue_Date": "", "Target_Date": "2027-02-16"},
   "70186": {"drgNum": "DR-NC-0256-792-005", "rev": "A", "Drawing_Name": "POS.DOORS INDIC. AND CONTROL PANEL WIRING DIAGRAM", "Issue_Date": "", "Target_Date": "2027-03-12"},
   "70187": {"drgNum": "DR-NC-0263-781-204-2004", "rev": "C", "Drawing_Name": "CABLE TRAYS - ZONE 2004", "Issue_Date": "2026-07-02", "Target_Date": "2026-07-01"},
-  "70225": {"drgNum": "DR-NC-0263-742-206-2006", "rev": "C", "Drawing_Name": "ELECTRICAL EQUIPMENT ARRANGEMENT - ZONE 2006", "Issue_Date": "", "Target_Date": "2026-12-07"},
+  "70225": {"drgNum": "DR-NC-0263-742-206-2006", "rev": "C", "Drawing_Name": "ELECTRICAL EQUIPMENT ARRANGEMENT - ZONE 2006", "Issue_Date": "2026-12-07", "Target_Date": "2026-12-07"},
   "70188": {"drgNum": "DR-NC-0263-742-206-2006", "rev": "B", "Drawing_Name": "ELECTRICAL EQUIPMENT ARRANGEMENT - ZONE 2006", "Issue_Date": "2026-07-02", "Target_Date": "2026-07-01"},
   "70189": {"drgNum": "DR-NC-0263-781-204-2004", "rev": "B", "Drawing_Name": "CABLE TRAYS - ZONE 2004", "Issue_Date": "2026-05-29", "Target_Date": "2026-05-27"},
   "70190": {"drgNum": "DR-NC-0263-781-205-2005", "rev": "B", "Drawing_Name": "CABLE TRAYS - ZONE 2005", "Issue_Date": "2026-07-06", "Target_Date": "2026-07-04"},
