@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <title>
+   Design Office Command Center
+  </title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js">
+  </script>
+ <style>
+    body { background-color: #0b0f19; color: #e6edf3; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 1vh; height: 100vh; box-sizing: border-box; overflow: hidden; }
+    .dashboard-grid { display: grid; grid-template-columns: 47fr 13fr 20fr 20fr; grid-template-rows: 5fr 35.5fr 32fr 23fr; gap: .6vh; height: 100%; }
+    .panel { background-color: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 1vh; display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden; }
+    .barchart-grid { display: grid; grid-template-columns: 100%; grid-template-rows: repeat(5, 1fr); gap: .8vh; height: 100%; }
+    .area-HullBarchart { grid-column: 1; grid-row: 1; }
+    .area-SOFBarchart { grid-column: 1; grid-row: 2; }
+    .area-AOFBarchart { grid-column: 1; grid-row: 3; }
+    .area-MOFBarchart { grid-column: 1; grid-row: 4; }
+    .area-EOFBarchart { grid-column: 1; grid-row: 5; }
+    .area-HullBarchart, .area-SOFBarchart, .area-AOFBarchart, .area-MOFBarchart, .area-EOFBarchart { padding: .4vh .6vh; }
+    .area-HullBarchart h2, .area-SOFBarchart h2, .area-AOFBarchart h2, .area-MOFBarchart h2, .area-EOFBarchart h2 { font-size: 1.3vh; margin: 0 0 .15vh 0; line-height: 1.1; }
+    .area-title { grid-column: 1 / span 4; grid-row: 1; }
+    .area-status { grid-column: 1 / span 2; grid-row: 2; }
+    .area-barcharts { grid-column: 3; grid-row: 2 / span 3; }
+    .area-todaytomorrow { grid-column: 1 / span 2; grid-row: 3; }
+    .area-secwise { grid-column: 1; grid-row: 4; padding: .5vh; }
+    .area-overallprogress { grid-column: 2; grid-row: 4; padding: .5vh; }
+    .area-right { grid-column: 4; grid-row: 2 / span 3; background-color: transparent; border: none; padding: 0; }
+    .area-clock { background-color: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 3vh 2vh; text-align: center; margin-bottom: .1vh; }
+    .area-meetings { background-color: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 2vh; flex-grow: 1; }
+    h2 { font-size: 2vh; margin: 0 0 0 0; color: #58a6ff; text-transform: uppercase; letter-spacing: 1px; text-align: center; }
+    h3 { font-size: 1.5vh; margin: 0 0 0 0; color: #008000; text-transform: uppercase; letter-spacing: .8px; text-align: center; }
+    .area-secwise h2, .area-overallprogress h2 { margin: 0 0; }
+    .area-secwise h3 { margin: 0 0 0 0; }
+    .sub-header { font-size: 2.2vh; color: #8b949e; text-align: center; margin-bottom: .1vh; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: .1vh; }
+    th, td { text-align: center; padding: .3vh; font-size: 2.5vh; font-weight: bold; border: 1px solid #30363d; }
+    th { background-color: #21262d; color: #c9d1d9; }
+    .col-caption { text-align: left; width: 40%; }
+    .area-status h2 { margin-bottom: .1vh; }
+    .area-status table { margin-bottom: .1vh; }
+    .area-status th, .area-status td { padding: .15vh; font-size: 3.2vh; }
+    .area-status .sub-header { margin-bottom: .3vh; }
+    .bg-white { background-color: #fff; color: #000; }
+    .bg-pale { background-color: #E6E6FA; color: #000; }
+    .bg-blue { background-color: #00B0F0; color: #fff; }
+    .bg-yellow { background-color: #FFFF00; color: #000; }
+    .bg-orange { background-color: #FFC000; color: #000; }
+    .bg-green { background-color: #2ea043; color: #fff; }
+    .bg-red { background-color: #FF0000; color: #fff; }
+    .today-count-row { display: flex; justify-content: center; gap: 1vh; margin-top: .5vh; }
+    .today-count-box { flex: 1; background-color: #21262d; border: 1px solid #30363d; border-radius: 6px; text-align: center; padding: .3vh; overflow: hidden; }
+    .today-count-box .tc-section { font-size: 3vh; color: #e6edf3; letter-spacing: .5px; margin-bottom: .1vh; font-weight: 600; }
+    .tc-days { display: flex; gap: 10px; }
+    .tc-day { flex: 1; display: flex; flex-direction: column; gap: .25vh; min-width: 0; }
+
+    /* Previous tc-day-label rule:
+    .tc-day-label { font-size: 1.4vh; color: #8b949e; text-transform: uppercase; letter-spacing: .3px; font-weight: 600; margin-bottom: .1vh; height: 1.5vh; display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    */
+
+    .tc-day-label { font-size: 1.4vh; color: #8b949e; text-transform: uppercase; letter-spacing: .3px; font-weight: 600; margin-bottom: .1vh; min-height: 1.5vh; display: flex; align-items: center; justify-content: center; text-align: center; white-space: normal; overflow-wrap: break-word; }
+    .today-count-box .tc-tier { border-radius: 4px; padding: .2vh 0; }
+    .today-count-box .tc-label { font-size: 1.25vh; letter-spacing: .2px; font-weight: 500; }
+    .today-count-box .tc-value { font-size: 4.0vh; font-weight: 600; line-height: 1.1; }
+    .today-count-box .tc-scheduled { background-color: #FFC000; }
+    .today-count-box .tc-scheduled .tc-label, .today-count-box .tc-scheduled .tc-value { color: #000; }
+    .today-count-box .tc-issued { background-color: #2ea043; }
+    .today-count-box .tc-issued .tc-label, .today-count-box .tc-issued .tc-value { color: #fff; }
+    .today-count-box .tc-tomorrow-sched { background-color: #58a6ff; }
+    .today-count-box .tc-tomorrow-sched .tc-label, .today-count-box .tc-tomorrow-sched .tc-value { color: #000; }
+    .today-count-box .tc-tomorrow-issued { background-color: #2ea043; }
+    .today-count-box .tc-tomorrow-issued .tc-label, .today-count-box .tc-tomorrow-issued .tc-value { color: #fff; }
+    .today-count-box .tc-week-sched { background-color: #a371f7; }
+    .today-count-box .tc-week-sched .tc-label, .today-count-box .tc-week-sched .tc-value { color: #000; }
+    .today-count-box .tc-week-issued { background-color: #2ea043; }
+    .today-count-box .tc-week-issued .tc-label, .today-count-box .tc-week-issued .tc-value { color: #fff; }
+
+    /* Previous tc-total-row rules:
+    .tc-total-row { display: flex; gap: .3vh; margin-top: .35vh; padding-top: .35vh; border-top: 1px solid #30363d; }
+    .tc-total-row .tc-tier { flex: 1; min-width: 0; background-color: #1f6f78; }
+    */
+
+    .tc-total-row { display: flex; gap: 10px; margin-top: .35vh; padding-top: .35vh; border-top: 1px solid #30363d; width: 100%; box-sizing: border-box; container-type: inline-size; }
+    .tc-total-row .tc-tier { flex: 1 1 0; min-width: 0; width: 30%; margin: 0 !important; padding: 1px 1px !important; box-sizing: border-box; background-color: #1f6f78; overflow: hidden; }
+    .tc-total-row .tc-tier > * { max-width: 100%; font-size: clamp(8px, 6.5cqi, 16px) !important; white-space: normal; overflow: hidden; text-overflow: ellipsis; }
+    .tc-total-row .tc-label, .tc-total-row .tc-value { color: #fff; }
+    .tc-total-row .tc-day-label { color: #7fd7de; }
+    .charts-container { display: flex; justify-content: space-around; flex-grow: 1; align-items: center; padding-top: 0; }
+    .charts-container1 { display: flex; justify-content: space-around; flex-grow: 1; align-items: center; padding-top: 0; }
+    .chart-wrapper { width: 30%; display: flex; flex-direction: column; align-items: center; }
+    .chart-label { text-align: center; font-size: 2.5vh; margin-bottom: .3vh; color: #8b949e; font-weight: bold; }
+    .charts-container1 .chart-wrapper { width: auto; height: 80%; }
+    .canvas-container { position: relative; width: 75%; aspect-ratio: 1 / 1; display: flex; justify-content: center; }
+    .canvas-container1 { position: relative; height: 100%; aspect-ratio: 1 / 1; display: flex; justify-content: space-around; }
+    .bar-chart-container { position: relative; flex: 1; min-height: 0; width: 100%; }
+    .bar-chart-container canvas { width: 100% !important; height: 100% !important; }
+    .dynamic-list { font-size: 1.8vh; line-height: 1.6; color: #e6edf3; overflow: hidden; }
+    .page-indicator { text-align: right; font-size: 1.8vh; color: #8b949e; font-style: italic; margin-bottom: 1vh; }
+    #time-display { font-size: 10vh; font-weight: lighter; color: #fff; margin: 0; line-height: 1; letter-spacing: 2px; }
+    #date-display { font-size: 2.5vh; color: #58a6ff; margin-top: 1vh; }
+    .meeting-item { background-color: #21262d; padding: 1.5vh; margin-bottom: 1.5vh; border-radius: 4px; border-left: 4px solid #a371f7; }
+    .meeting-time { font-weight: bold; color: #a371f7; font-size: 2.2vh; }
+    .meeting-title { font-size: 1.8vh; margin-top: .5vh; }
+    .clearance-panel { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 1.4vh; flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+    .clearance-grid { display: grid; grid-template-columns: 1fr 1.25fr 1.25fr; grid-template-rows: 3.8vh repeat(5, 3.6vh); gap: .6vh; margin-top: 1.2vh; flex: 1; min-height: 0; }
+    .clearance-cell { display: flex; align-items: center; justify-content: center; text-align: center; border-radius: 5px; padding: .3vh; box-sizing: border-box; min-width: 0; font-size: 2.7vh; font-weight: 700; line-height: 1.05; overflow: hidden; }
+    .clearance-head { font-size: 1.7vh; line-height: 1.1; color: #e6edf3; background: #21262d; }
+    .clearance-section { background: #30363d; color: #e6edf3; font-size: 2.5vh; }
+    .clearance-total-cell { background: #176b87; color: #fff; }
+    .clearance-pending-cell { background: #a34b16; color: #fff; }
+    .clearance-total { display: none; }
+
+    /*
+    TV-compatible project change overlay
+    #project-transition { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 9999; display: none; align-items: center; justify-content: center; background: #030812; color: #fff; pointer-events: none; }
+    #project-transition .transition-project { font-size: 12vh; font-weight: 800; letter-spacing: .06em; text-align: center; color: #fff; border: 5px solid #58a6ff; padding: 3vh 6vw; background: #161b22; }
+    #project-transition .transition-rule { display: none; }
+    */
+
+    /* Full-screen poster and optional greeting countdown */
+    #poster-overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: #000; z-index: 99999; }
+    #poster-image { display: block; width: 100%; height: 100%; object-fit: contain; }
+    #poster-countdown { position: absolute; right: 4%; bottom: 15%; width: min(38vw, 620px); box-sizing: border-box; padding: 1.2vh 1.5vw; border: 2px solid #53d7ff; border-radius: 24px; color: #fff; background: rgba(0, 28, 66, .88); box-shadow: 0 0 18px rgba(0, 190, 255, .6); text-align: center; font-family: 'Segoe UI', Arial, sans-serif; }
+    #poster-countdown .countdown-heading { font-size: clamp(16px, 2.2vw, 34px); font-weight: 600; padding-bottom: .6vh; border-bottom: 1px solid #53d7ff; }
+    #poster-countdown .countdown-target { color: #ffd000; font-weight: 800; margin-left: .5em; }
+    #poster-countdown .countdown-values { display: flex; justify-content: center; gap: .7vw; margin-top: .8vh; }
+    #poster-countdown .countdown-unit { min-width: 0; flex: 1; border: 2px solid #00bfff; border-radius: 12px; padding: .45vh .3vw; background: rgba(0, 8, 30, .7); }
+    #poster-countdown .countdown-number { font-size: clamp(20px, 3vw, 48px); line-height: 1.05; font-weight: 800; }
+    #poster-countdown .countdown-label { font-size: clamp(10px, 1.2vw, 18px); }
+
+</style>
+ </head>
+ <body>
+  <div class="dashboard-grid">
+   <div class="panel area-title">
+    <h2 style="font-size: 3vh;">
+     NC-0263 LIVE DASHBOARD
+    </h2>
+   </div>
+   <div class="panel area-status">
+    <h2>
+     Drawing Status - REV A
+    </h2>
+    <table>
+     <thead>
+      <tr>
+       <th class="col-caption">
+        Status
+       </th>
+       <th>
+        HULL
+       </th>
+       <th>
+        SOF
+       </th>
+       <th>
+        AOF
+       </th>
+       <th>
+        MOF
+       </th>
+       <th>
+        EOF
+       </th>
+       <th style="background-color:#21262d;border-left:2px solid #0b0f19">
+        TOTAL
+       </th>
+      </tr>
+     </thead>
+     <tbody id="status-table-body">
+     </tbody>
+    </table>
+   </div>
+   <div class="panel area-todaytomorrow">
+    <h2>
+     Today, Tomorrow &amp; This Week's Summary
+    </h2>
+    <div class="today-count-row" id="today-count-row">
+    </div>
+   </div>
+   <div class="panel area-barcharts">
+    <div class="barchart-grid">
+     <div class="panel area-HullBarchart" style="background-color:#1e222b">
+      <h2>
+       HULL PLAN VS PROGRESS
+      </h2>
+      <div class="bar-chart-container">
+       <canvas id="bar-Hull">
+       </canvas>
+      </div>
+     </div>
+     <div class="panel area-SOFBarchart" style="background-color:#1e222b">
+      <h2>
+       SOF PLAN VS PROGRESS
+      </h2>
+      <div class="bar-chart-container">
+       <canvas id="bar-SOF">
+       </canvas>
+      </div>
+     </div>
+     <div class="panel area-AOFBarchart" style="background-color:#1e222b">
+      <h2>
+       AOF PLAN VS PROGRESS
+      </h2>
+      <div class="bar-chart-container">
+       <canvas id="bar-AOF">
+       </canvas>
+      </div>
+     </div>
+     <div class="panel area-MOFBarchart" style="background-color:#1e222b">
+      <h2>
+       MOF PLAN VS PROGRESS
+      </h2>
+      <div class="bar-chart-container">
+       <canvas id="bar-MOF">
+       </canvas>
+      </div>
+     </div>
+     <div class="panel area-EOFBarchart" style="background-color:#1e222b">
+      <h2>
+       EOF PLAN VS PROGRESS
+      </h2>
+      <div class="bar-chart-container">
+       <canvas id="bar-EOF">
+       </canvas>
+      </div>
+     </div>
+    </div>
+   </div>
+   <div class="panel area-secwise">
+    <h2>
+     Section-wise Progress
+    </h2>
+    <div class="charts-container">
+     <div class="chart-wrapper">
+      <div class="chart-label">
+       HULL
+      </div>
+      <div class="canvas-container">
+       <canvas id="chart-Hull">
+       </canvas>
+      </div>
+     </div>
+     <div class="chart-wrapper">
+      <div class="chart-label">
+       SOF
+      </div>
+      <div class="canvas-container">
+       <canvas id="chart-SOF">
+       </canvas>
+      </div>
+     </div>
+     <div class="chart-wrapper">
+      <div class="chart-label">
+       AOF
+      </div>
+      <div class="canvas-container">
+       <canvas id="chart-AOF">
+       </canvas>
+      </div>
+     </div>
+     <div class="chart-wrapper">
+      <div class="chart-label">
+       MOF
+      </div>
+      <div class="canvas-container">
+       <canvas id="chart-MOF">
+       </canvas>
+      </div>
+     </div>
+     <div class="chart-wrapper">
+      <div class="chart-label">
+       EOF
+      </div>
+      <div class="canvas-container">
+       <canvas id="chart-EOF">
+       </canvas>
+      </div>
+     </div>
+    </div>
+   </div>
+   <div class="panel area-overallprogress">
+    <h2>
+     Overall Progress
+    </h2>
+    <div class="charts-container1">
+     <div class="chart-wrapper">
+      <div class="canvas-container1">
+       <canvas id="chart-Overall">
+       </canvas>
+      </div>
+     </div>
+    </div>
+   </div>
+   <div class="area-right" style="display:flex;flex-direction:column">
+    <div class="area-clock">
+     <div id="time-display">
+      00:00
+     </div>
+     <div id="date-display">
+      Day, Month 00
+     </div>
+    </div>
+    <div class="clearance-panel">
+     <h2>
+      Class Comment Clearance
+     </h2>
+     <div class="clearance-grid" id="clearance-grid">
+     </div>
+     <div class="clearance-total" id="clearance-total">
+     </div>
+    </div>
+   </div>
+  </div>
+  <div id="poster-overlay" aria-hidden="true">
+   <img id="poster-image" alt="Poster">
+   <div id="poster-countdown" style="display:none" aria-live="off">
+    <div class="countdown-heading"><span id="countdown-caption">Work Begins At</span><span class="countdown-target" id="countdown-target-label">07:30</span></div>
+    <div class="countdown-values">
+     <div class="countdown-unit"><div class="countdown-number" id="countdown-hours">00</div><div class="countdown-label">Hours</div></div>
+     <div class="countdown-unit"><div class="countdown-number" id="countdown-minutes">00</div><div class="countdown-label">Minutes</div></div>
+     <div class="countdown-unit"><div class="countdown-number" id="countdown-seconds">00</div><div class="countdown-label">Seconds</div></div>
+    </div>
+   </div>
+  </div>
+  <div aria-live="polite" id="project-transition">
+   <div class="transition-project" id="transition-project-name">
+    NC0263
+   </div>
+   <div class="transition-rule">
+   </div>
+  </div>
+  <script>
+   let baseUrl='./NC0263/';
+const sections=['Hull','SOF','AOF','MOF','EOF'];
+let activeProject='NC0263';
+let rotationProjects=[];
+let rotationSeconds=20;
+let rotationTimer=null;
+let posterTimer=null;
+let projectIndex=0;
+let posters=[];
+let posterIndex=0;
+let posterSeconds=10;
+const chartInstances={};
+const barChartInstances={};
+const dataMap={};
+let chartInstances1=null;
+let GrandTotal=0;
+let GrandIssue=0;
+let OAPercentage=0;
+async function loadProjectConfig(){try{
+const r=await fetch(`./projects.json?t=${Date.now()}`);
+if(!r.ok)throw Error('projects.json unavailable');
+const cfg=await r.json();
+rotationSeconds=Math.max(1,Number(cfg.rotationSeconds)||20);
+posterSeconds=Math.max(1,Number(cfg.posterSeconds)||10);
+rotationProjects=(cfg.projects||[]).filter(p=>p&&p.enabled&&typeof p.project==='string'&&/^[A-Za-z0-9_-]+$/.test(p.project));
+if(!rotationProjects.length)rotationProjects=[{project:'NC0263',enabled:true}];
+projectIndex=0;
+await loadPosters();
+await switchProject(rotationProjects[0].project,false);
+scheduleNextRotation();
+}catch(e){console.error('Project rotation config error:',e);
+await switchProject('NC0263',false);
+}}
+function posterTimeMatches(entry, now=new Date()){
+if(!entry.start && !entry.end) return true;
+const current=now.getHours()*60+now.getMinutes();
+const parse=t=>{if(typeof t!=='string'||!/^\d{2}:\d{2}$/.test(t))return null;const [h,m]=t.split(':').map(Number);return h<=23&&m<=59?h*60+m:null;};
+const a=parse(entry.start), b=parse(entry.end);
+if(a===null||b===null)return false;
+return a<=b ? current>=a&&current<b : current>=a||current<b;
+}
+async function loadPosters(){
+try{
+const r=await fetch(`./Images/posters.json?t=${Date.now()}`);
+if(!r.ok)throw Error('Images/posters.json unavailable');
+const list=await r.json();
+posters=Array.isArray(list)?list.map(x=>typeof x==='string'?{file:x}:x).filter(x=>x&&typeof x.file==='string'&&x.file.trim()):[];
+posterIndex=0;
+}catch(e){posters=[];console.warn('Poster list unavailable; skipping posters.',e);}
+}
+function updatePosterCountdown(entry){
+const panel=document.getElementById('poster-countdown');
+if(posterTimer){clearInterval(posterTimer);posterTimer=null;}
+if(!entry.countdownTo){panel.style.display='none';return;}
+panel.style.display='block';
+const target=entry.countdownTo;
+document.getElementById('countdown-target-label').textContent=target;
+document.getElementById('countdown-caption').textContent=entry.countdownLabel||'Work Begins At';
+const tick=()=>{
+const [h,m]=target.split(':').map(Number);
+const now=new Date(), end=new Date(now);end.setHours(h,m,0,0);
+let diff=Math.max(0,Math.floor((end-now)/1000));
+const hh=Math.floor(diff/3600), mm=Math.floor((diff%3600)/60), ss=diff%60;
+document.getElementById('countdown-hours').textContent=String(hh).padStart(2,'0');
+document.getElementById('countdown-minutes').textContent=String(mm).padStart(2,'0');
+document.getElementById('countdown-seconds').textContent=String(ss).padStart(2,'0');
+};
+tick();posterTimer=setInterval(tick,1000);
+}
+function showNextPoster(){
+if(!posters.length)return false;
+const eligible=posters.filter(p=>posterTimeMatches(p));
+if(!eligible.length)return false;
+const entry=eligible[posterIndex%eligible.length];
+posterIndex=(posterIndex+1)%eligible.length;
+const overlay=document.getElementById('poster-overlay');
+const img=document.getElementById('poster-image');
+img.src='./Images/'+entry.file;
+updatePosterCountdown(entry);
+overlay.style.display='flex';
+overlay.setAttribute('aria-hidden','false');
+return true;
+}
+function hidePoster(){
+const overlay=document.getElementById('poster-overlay');
+if(overlay){overlay.style.display='none';overlay.setAttribute('aria-hidden','true');}
+if(posterTimer){clearInterval(posterTimer);posterTimer=null;}
+}
+function scheduleNextRotation(){
+if(rotationTimer)clearTimeout(rotationTimer);
+rotationTimer=setTimeout(async()=>{
+if(showNextPoster()){
+rotationTimer=setTimeout(async()=>{
+hidePoster();
+projectIndex=(projectIndex+1)%rotationProjects.length;
+await switchProject(rotationProjects[projectIndex].project,true);
+scheduleNextRotation();
+},posterSeconds*1000);
+}else{
+projectIndex=(projectIndex+1)%rotationProjects.length;
+await switchProject(rotationProjects[projectIndex].project,true);
+scheduleNextRotation();
+}
+},rotationSeconds*1000);
+}
+async function switchProject(project,refresh){hidePoster();const overlay=document.getElementById('project-transition');
+const label=document.getElementById('transition-project-name');
+let transitionStarted=0;
+/*if(refresh&&overlay&&label){label.textContent=project;
+overlay.style.display='flex';
+transitionStarted=Date.now();
+}*/
+activeProject=project;
+baseUrl=`./${activeProject}/`;
+updateProjectHeading();
+if(refresh)await Promise.all([fetchAllStatus(),fetchTodayCounts(),fetchBarCharts(),fetchClassComments()]);
+/*if(refresh&&overlay){const remaining=Math.max(0,2400-(Date.now()-transitionStarted));
+setTimeout(()=>{overlay.style.display='none';},remaining);
+}*/}
+function updateProjectHeading(){const h=document.querySelector('.area-title h2');
+if(h)h.textContent=`${activeProject} LIVE DASHBOARD`;
+}
+async function fetchClassComments(){try{const r=await fetch(`${baseUrl}ClassComments.json?t=${Date.now()}`);
+if(!r.ok)throw Error('ClassComments.json unavailable');
+const data=await r.json(),sec=data.sections||{},keys=['HULL','SOF','AOF','MOF','EOF'];
+const html=['<div class="clearance-cell clearance-head">Section</div><div class="clearance-cell clearance-head">Total Comments</div><div class="clearance-cell clearance-head">Pending Comments</div>'];
+keys.forEach(k=>{const x=sec[k]||{},t=Math.max(0,Number(x.total)||0),c=Math.min(t,Math.max(0,Number(x.cleared)||0)),pending=t-c;
+html.push(`<div class="clearance-cell clearance-section">${k}</div><div class="clearance-cell clearance-total-cell">${t}</div><div class="clearance-cell clearance-pending-cell">${pending}</div>`);
+});
+document.getElementById('clearance-grid').innerHTML=html.join('');
+document.getElementById('clearance-total').textContent='';
+}catch(e){document.getElementById('clearance-grid').innerHTML='<div class="clearance-card">Class comment data unavailable</div>';
+document.getElementById('clearance-total').textContent='';
+console.error(e);
+}}
+function updateClock(){ const now=new Date();
+const hours=now.getHours()%12||12;
+const minutes=now.getMinutes().toString().padStart(2,'0');
+document.getElementById('time-display').innerText=`${hours}:${minutes}`;
+document.getElementById('date-display').innerText=now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+} setInterval(updateClock,1000);
+updateClock();
+const centerTextPlugin={ id:'centerText', afterDraw(chart){ const opts=chart.options.plugins&&chart.options.plugins.centerText;
+if(!opts||typeof opts.percentage!=='number')return;
+const meta=chart.getDatasetMeta(0);
+if(!meta.data.length)return;
+const {ctx}=chart;
+const centerX=meta.data[0].x;
+const centerY=meta.data[0].y;
+const percentage=opts.percentage;
+ctx.save();
+ctx.fillStyle='#ffffff';
+const fontSize = (window.innerHeight * 3.2) / 100;
+ctx.font = `bold ${fontSize}px "Segoe UI"`;
+ctx.textAlign='center';
+ctx.textBaseline='middle';
+ctx.fillText(`${percentage}%`,centerX,centerY);
+ctx.restore();
+} };
+const barValuePlugin={ id:'barValuePlugin', afterDatasetsDraw(chart){ const {ctx}=chart;
+ctx.save();
+ctx.font='bold 8px Segoe UI';
+ctx.fillStyle='#e6edf3';
+ctx.textAlign='center';
+ctx.textBaseline='bottom';
+chart.data.datasets.forEach((dataset,datasetIndex)=>{ const meta=chart.getDatasetMeta(datasetIndex);
+meta.data.forEach((bar,index)=>{ const value=dataset.data[index];
+if(value===null||value===undefined||value===0)return;
+const y=bar.y-2;
+});
+});
+ctx.restore();
+} };
+Chart.register(centerTextPlugin,barValuePlugin);
+function parseDate(value){ if(!value||typeof value!=='string')return null;
+const m=value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+if(!m)return null;
+const year=Number(m[1]);
+if(year<2000||year>2035)return null;
+const d=new Date(year,Number(m[2])-1,Number(m[3]));
+return isNaN(d.getTime())?null:d;
+}  function monthKey(date){ return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}`;
+}  function monthLabel(key){ const parts=key.split('-');
+return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Number(parts[1])-1];
+}  function addMonths(date,count){ return new Date(date.getFullYear(),date.getMonth()+count,1);
+}  function buildMonthRange(items){     const dates = [];
+items.forEach(item => {         const target = parseDate(item.Target_Date);
+const issue = parseDate(item.Issue_Date);
+if (target) {             dates.push(new Date(target.getFullYear(), target.getMonth(), 1));
+} else if (issue) {             dates.push(new Date(issue.getFullYear(), issue.getMonth(), 1));
+}     });
+if (!dates.length) return [];
+let min = new Date(Math.min(...dates.map(d => d.getTime())));
+let max = new Date(Math.max(...dates.map(d => d.getTime())));
+const result = [];
+while (min <= max) {         result.push(monthKey(min));
+min = addMonths(min, 1);
+}     return result;
+}  function calculateBarData(rawData){ const all=Object.values(rawData).filter(item=>{ return item&&item.rev&&item.rev.trim().toUpperCase()==='A';
+});
+const monthKeys=buildMonthRange(all);
+const scheduled={};
+const issued={};
+const delayed={};
+monthKeys.forEach(k=>{ scheduled[k]=0;
+issued[k]=0;
+delayed[k]=0;
+});
+const today=new Date();
+today.setHours(0,0,0,0);
+all.forEach(item => {     const target = parseDate(item.Target_Date);
+const issue = parseDate(item.Issue_Date);
+if (target) {         const targetKey = monthKey(target);
+if (scheduled[targetKey] === undefined) {             scheduled[targetKey] = 0;
+issued[targetKey] = 0;
+delayed[targetKey] = 0;
+}         scheduled[targetKey]++;
+if (issue) {                                       issued[targetKey]++;
+} else if (target < today) {             delayed[targetKey]++;
+}     } else if (issue) {                  const issueKey = monthKey(issue);
+if (issued[issueKey] === undefined) {             issued[issueKey] = 0;
+scheduled[issueKey] = 0;
+delayed[issueKey] = 0;
+}         issued[issueKey]++;
+} });
+const keys=Object.keys({...scheduled,...issued,...delayed}).sort();
+return{ keys, labels:keys.map(monthLabel), scheduled:keys.map(k=>scheduled[k]||0), issued:keys.map(k=>issued[k]||0), delayed:keys.map(k=>delayed[k]||0) };
+}  function createOrUpdateBarChart(section,rawData){ const chartData=calculateBarData(rawData);
+const canvas=document.getElementById(`bar-${section}`);
+if(!canvas)return;
+const datasets=[ {label:'Scheduled',data:chartData.scheduled,backgroundColor:'#28759b',borderWidth:0}, {label:'Issued',data:chartData.issued,backgroundColor:'#7ac943',borderWidth:0}, {label:'Delayed',data:chartData.delayed,backgroundColor:'#ff0000',borderWidth:0} ];
+if(!barChartInstances[section]){ barChartInstances[section]=new Chart(canvas.getContext('2d'),{ type:'bar', data:{labels:chartData.labels,datasets}, options:{ responsive:true, maintainAspectRatio:false, animation:false, layout:{padding:{top:12,right:4,left:0,bottom:0}}, scales:{ x:{ stacked:false, grid:{display:false}, ticks:{color:'#8b949e',font:{size:7},maxRotation:45,minRotation:45,autoSkip:true,maxTicksLimit:12} }, y:{ beginAtZero:true, suggestedMax:Math.max(10,Math.ceil(Math.max(...chartData.scheduled,...chartData.issued,...chartData.delayed)/10)*10), ticks:{color:'#8b949e',font:{size:9},stepSize:10}, grid:{color:'rgba(139,148,158,0.18)'} } }, plugins:{ legend:{      display:false   }, tooltip:{ callbacks:{ title:function(items){ if(!items.length)return '';
+const key=chartData.keys[items[0].dataIndex];
+const parts=key.split('-');
+return `${monthLabel(key)} ${parts[0]}`;
+} } } } } });
+}else{ barChartInstances[section].data.labels=chartData.labels;
+barChartInstances[section].data.datasets=datasets;
+barChartInstances[section].options.scales.y.suggestedMax=Math.max(10,Math.ceil(Math.max(...chartData.scheduled,...chartData.issued,...chartData.delayed)/10)*10);
+barChartInstances[section].update('none');
+} }  async function fetchAllStatus(){ GrandTotal=0;
+GrandIssue=0;
+await Promise.all(sections.map(async sec=>{ try{ const res=await fetch(`${baseUrl}${sec}ToDisplay.json?t=${Date.now()}`);
+dataMap[sec]=res.ok?await res.json():{};
+}catch{ dataMap[sec]={};
+} }));
+const rows=[ {key:'1',label:'Total Drawings',css:'bg-white'}, {key:'6',label:'Preperation Inprogress',css:'bg-pale'}, {key:'2',label:'Under Checking',css:'bg-blue'}, {key:'3',label:'Checked, Not Approved',css:'bg-yellow'}, {key:'4',label:'Approved, To be issued',css:'bg-orange'}, {key:'5',label:'Issued',css:'bg-green'}, {key:'6',label:'Required Attention',css:'bg-red'} ];
+let html='';
+rows.forEach(row=>{ let rowHtml=`<tr><td class="col-caption ${row.css}">${row.label}</td>`;
+let rowTotal=0;
+sections.forEach(sec=>{ const val=parseInt(dataMap[sec][row.key]||0);
+rowTotal+=val;
+rowHtml+=`<td class="${row.css}">${val}</td>`;
+});
+rowHtml+=`<td class="${row.css}" style="border-left:2px solid #0b0f19">${rowTotal}</td></tr>`;
+html+=rowHtml;
+});
+document.getElementById('status-table-body').innerHTML=html;
+sections.forEach(sec=>{ const issued=parseInt(dataMap[sec]['5']||0);
+const total=parseInt(dataMap[sec]['1']||0);
+const progress=Math.max(0,total-issued);
+const percentage=total>0?Math.round(issued/total*100):0;
+GrandTotal+=total;
+GrandIssue+=issued;
+const chartData=total>0?[issued,progress]:[1];
+const chartColors=total>0?['#2ea043','#E1E4E8']:['#30363d'];
+if(!chartInstances[sec]){ const canvas=document.getElementById(`chart-${sec}`);
+if(canvas){ chartInstances[sec]=new Chart(canvas.getContext('2d'),{ type:'doughnut', data:{datasets:[{data:chartData,backgroundColor:chartColors,borderWidth:0}]}, options:{ responsive:true, maintainAspectRatio:true, cutout:'75%', plugins:{ legend:{display:false}, centerText:{percentage} } } });
+} }else{ chartInstances[sec].data.datasets[0].data=chartData;
+chartInstances[sec].data.datasets[0].backgroundColor=chartColors;
+chartInstances[sec].options.plugins.centerText.percentage=percentage;
+chartInstances[sec].update('none');
+} });
+OAPercentage=GrandTotal>0?Math.round(GrandIssue/GrandTotal*100):0;
+const overallData=GrandTotal>0?[GrandIssue,GrandTotal-GrandIssue]:[1];
+if(!chartInstances1){ const canvas=document.getElementById('chart-Overall');
+if(canvas){ chartInstances1=new Chart(canvas.getContext('2d'),{ type:'doughnut', data:{datasets:[{data:overallData,backgroundColor:GrandTotal>0?['#2ea043','#E1E4E8']:['#30363d'],borderWidth:0}]}, options:{ responsive:true, maintainAspectRatio:true, cutout:'75%', plugins:{legend:{display:false},centerText:{percentage:OAPercentage}} } });
+} }else{ chartInstances1.data.datasets[0].data=overallData;
+chartInstances1.data.datasets[0].backgroundColor=GrandTotal>0?['#2ea043','#E1E4E8']:['#30363d'];
+chartInstances1.options.plugins.centerText.percentage=OAPercentage;
+chartInstances1.update('none');
+}  await fetchBarCharts();
+}  async function fetchBarCharts(){ await Promise.all(sections.map(async sec=>{ try{ const res=await fetch(`${baseUrl}${sec}Drawings.json?t=${Date.now()}`);
+if(!res.ok)return;
+const rawData=await res.json();
+createOrUpdateBarChart(sec,rawData);
+}catch(e){ console.error(`Error loading ${sec}Drawings.json`,e);
+} }));
+}  async function fetchTodayCounts(){ const now=new Date();
+const tomorrow=new Date(now);
+tomorrow.setDate(tomorrow.getDate()+1);
+const toDateStr=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const todayStr=toDateStr(now);
+const tomorrowStr=toDateStr(tomorrow);
+const dayOfWeek=now.getDay();
+const diffToMonday=dayOfWeek===0?-6:1-dayOfWeek;
+const monday=new Date(now);
+monday.setDate(monday.getDate()+diffToMonday);
+monday.setHours(0,0,0,0);
+const sunday=new Date(monday);
+sunday.setDate(sunday.getDate()+6);
+sunday.setHours(0,0,0,0);
+const counts={};
+await Promise.all(sections.map(async sec=>{ try{ const res=await fetch(`${baseUrl}${sec}Drawings.json?t=${Date.now()}`);
+const rawData=res.ok?await res.json():{};
+const all=Object.values(rawData).filter(item=>item&&item.rev&&item.rev.trim().toUpperCase()==='A');
+const todayArr=all.filter(item=>item.Target_Date===todayStr);
+const todayIssued=todayArr.filter(item=>item.Issue_Date&&item.Issue_Date!=='').length;
+const tomorrowArr=all.filter(item=>item.Target_Date===tomorrowStr);
+const tomorrowIssued=tomorrowArr.filter(item=>item.Issue_Date&&item.Issue_Date!=='').length;
+const weekArr=all.filter(item=>{ if(!item.Target_Date)return false;
+const d=parseDate(item.Target_Date);
+return d&&d>=monday&&d<=sunday;
+});
+const weekIssued=weekArr.filter(item=>item.Issue_Date&&item.Issue_Date!=='').length;
+const totalIssuedToday=all.filter(item=>item.Issue_Date===todayStr).length;
+const totalIssuedWeek=all.filter(item=>{ const d=parseDate(item.Issue_Date);
+return d&&d>=monday&&d<=sunday;
+}).length;
+counts[sec]={todayScheduled:todayArr.length,todayIssued,tomorrowScheduled:tomorrowArr.length,tomorrowIssued,weekScheduled:weekArr.length,weekIssued,totalIssuedToday,totalIssuedWeek};
+}catch{ counts[sec]={todayScheduled:0,todayIssued:0,tomorrowScheduled:0,tomorrowIssued:0,weekScheduled:0,weekIssued:0,totalIssuedToday:0,totalIssuedWeek:0};
+} }));
+document.getElementById('today-count-row').innerHTML=sections.map(sec=>` <div class="today-count-box"> <div class="tc-section">${sec}</div> <div class="tc-days"> <div class="tc-day"> <div class="tc-day-label">Today</div> <div class="tc-tier tc-scheduled"><div class="tc-label">Sched</div><div class="tc-value">${counts[sec].todayScheduled}</div></div> <div class="tc-tier tc-issued"><div class="tc-label">Issued</div><div class="tc-value">${counts[sec].todayIssued}</div></div> </div> <div class="tc-day"> <div class="tc-day-label">Tomrw</div> <div class="tc-tier tc-tomorrow-sched"><div class="tc-label">Sched</div><div class="tc-value">${counts[sec].tomorrowScheduled}</div></div> <div class="tc-tier tc-tomorrow-issued"><div class="tc-label">Issued</div><div class="tc-value">${counts[sec].tomorrowIssued}</div></div> </div> <div class="tc-day"> <div class="tc-day-label">Week</div> <div class="tc-tier tc-week-sched"><div class="tc-label">Sched</div><div class="tc-value">${counts[sec].weekScheduled}</div></div> <div class="tc-tier tc-week-issued"><div class="tc-label">Issued</div><div class="tc-value">${counts[sec].weekIssued}</div></div> </div> </div> <div class="tc-total-row"> <div class="tc-tier"><div class="tc-day-label">Issued Today</div><div class="tc-value">${counts[sec].totalIssuedToday}</div></div> <div class="tc-tier"><div class="tc-day-label">Issued this Week</div><div class="tc-value">${counts[sec].totalIssuedWeek}</div></div> </div> </div> `).join('');
+}  async function init(){ await loadProjectConfig();
+await fetchAllStatus();
+await fetchTodayCounts();
+await fetchBarCharts();
+await fetchClassComments();
+}  init();
+setInterval(fetchAllStatus,30000);
+setInterval(fetchTodayCounts,30000);
+setInterval(fetchBarCharts,30000);
+setInterval(fetchClassComments,30000);
+  </script>
+ </body>
+</html>
