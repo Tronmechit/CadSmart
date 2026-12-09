@@ -315,7 +315,7 @@
    </div>
   </div>
   <script>
-   let baseUrl='./NC0263/';
+   let baseUrl='./';
 const sections=['Hull','SOF','AOF','MOF','EOF'];
 let activeProject='NC0263';
 let rotationProjects=[];
@@ -415,7 +415,7 @@ setTimeout(()=>{overlay.style.display='none';},remaining);
 function updateProjectHeading(){const h=document.querySelector('.area-title h2');
 if(h)h.textContent=`${activeProject} LIVE DASHBOARD`;
 }
-async function fetchClassComments(){try{const r=await fetch(`${baseUrl}ClassComments.json?t=${Date.now()}`);
+async function fetchClassComments(){try{const r=await fetch(`${baseUrl}NC0263/ClassComments.json?t=${Date.now()}`);
 if(!r.ok)throw Error('ClassComments.json unavailable');
 const data=await r.json(),sec=data.sections||{},keys=['HULL','SOF','AOF','MOF','EOF'];
 const html=['<div class="clearance-cell clearance-head">Section</div><div class="clearance-cell clearance-head">Total Comments</div><div class="clearance-cell clearance-head">Pending Comments</div>'];
