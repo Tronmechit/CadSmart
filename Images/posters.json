@@ -1,4 +1,11 @@
 [
+  {
+    "file": "morning-greeting.png",
+    "start": "07:00",
+    "end": "07:30",
+    "countdownTo": "07:30",
+    "countdownLabel": "Work Begins At"
+  },
   "image1.png",
   "image2.png"
 ]
