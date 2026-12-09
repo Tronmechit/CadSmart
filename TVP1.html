@@ -406,7 +406,7 @@ overlay.style.display='flex';
 transitionStarted=Date.now();
 }*/
 activeProject=project;
-baseUrl=`./${activeProject}/`;
+baseUrl=`./`;
 updateProjectHeading();
 if(refresh)await Promise.all([fetchAllStatus(),fetchTodayCounts(),fetchBarCharts(),fetchClassComments()]);
 /*if(refresh&&overlay){const remaining=Math.max(0,2400-(Date.now()-transitionStarted));
