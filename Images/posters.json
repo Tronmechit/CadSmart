@@ -2,10 +2,36 @@
   {
     "file": "morning-greeting.png",
     "start": "18:00",
-    "end": "18:30",
-    "countdownTo": "18:30",
+    "end": "18:15",
+    "countdownTo": "18:20",
     "countdownLabel": "Work Begins At"
   },
-  "image1.png",
-  "image2.png"
+    {
+    "file": "image1.png",
+    "start": "18:00",
+    "end": "18:15",
+    "countdownTo": "18:20",
+    "countdownLabel": "Work Begins At"
+  },
+    {
+    "file": "image2.png",
+    "start": "18:00",
+    "end": "18:15",
+    "countdownTo": "18:20",
+    "countdownLabel": "Work Begins At"
+  },
+    {
+  "file": "image1.png",
+  "start": "18:20",
+  "end": "18:25",
+  "countdownTo": "18:25",
+  "countdownLabel": "Work Begins At"
+},
+  {
+  "file": "image2.png",
+  "start": "18:20",
+  "end": "18:25",
+  "countdownTo": "18:30",
+  "countdownLabel": "Work Begins At"
+}
 ]
