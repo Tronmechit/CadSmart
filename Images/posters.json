@@ -4,6 +4,11 @@
     "start": "07:00",
     "end": "07:35"
   },
+   {
+    "file": "Lunch.png",
+    "start": "12:35",
+    "end": "12:59"
+  },
   "image1.png",
   "image2.png"
 ]
