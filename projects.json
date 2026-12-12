@@ -1,8 +1,9 @@
 {
-    "NC0263": true ,
-    "NC0264": false ,
-    "NC0265": false ,
-    "HE555": false 
+  "rotationSeconds": 9,
+  "projects": [
+    { "project": "NC0263", "enabled": true },
+    { "project": "NC0264", "enabled": false },
+    { "project": "NC0265", "enabled": false },
+    { "project": "HE555", "enabled": false }
   ]
 }
-
