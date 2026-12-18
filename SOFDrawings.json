@@ -508,6 +508,7 @@
   "20452": {"drgNum": "DR-NC-0263-245-001-U852", "rev": "A", "Drawing_Name": "SPOOL FOR  TOTAL FLOODING SYSTEM  - UNIT 852", "Issue_Date": "2026-09-15", "Target_Date": "2026-09-09"},
   "20453": {"drgNum": "DR-NC-0263-246-000", "rev": "A", "Drawing_Name": "FIRE CONTROL AND SAFETY PLAN", "Issue_Date": "", "Target_Date": "2027-03-31"},
   "20454": {"drgNum": "DR-NC-0263-246-001", "rev": "A", "Drawing_Name": "LOCATION FOR FIRE HOSE BOX - BELOW MAIN DECK", "Issue_Date": "2026-06-23", "Target_Date": "2026-06-11"},
+  "20806": {"drgNum": "DR-NC-0263-246-002", "rev": "B", "Drawing_Name": "MOUNTING DETAILS FOR EXTINGUISHERS IN NON PANELING AREA", "Issue_Date": "", "Target_Date": "2026-12-19"},
   "20455": {"drgNum": "DR-NC-0263-246-002", "rev": "A", "Drawing_Name": "MOUNTING DETAILS FOR EXTINGUISHERS IN NON PANELING AREA", "Issue_Date": "2026-06-23", "Target_Date": "2026-06-12"},
   "20456": {"drgNum": "DR-NC-0263-246-003", "rev": "A", "Drawing_Name": "FIRE PLAN HOLDER DETAILS & LOCATIONS", "Issue_Date": "2026-09-10", "Target_Date": "2026-09-10"},
   "20457": {"drgNum": "DR-NC-0263-246-004", "rev": "A", "Drawing_Name": "FIRE PLAN DISPLAY LOCATIONS - INSIDE ACCOMMODATION AREA", "Issue_Date": "2026-11-25", "Target_Date": "2026-12-03"},
