@@ -336,8 +336,8 @@ async function loadProjectConfig(){try{
 const r=await fetch(`./projects.json?t=${Date.now()}`);
 if(!r.ok)throw Error('projects.json unavailable');
 const cfg=await r.json();
-rotationSeconds=Math.max(1,Number(cfg.rotationSeconds)||20);
-posterSeconds=Math.max(1,Number(cfg.posterSeconds)||4);
+rotationSeconds=Math.max(1,Number(cfg.rotationSeconds)||0);
+posterSeconds=Math.max(1,Number(cfg.posterSeconds)||15);
 rotationProjects=(cfg.projects||[]).filter(p=>p&&p.enabled&&typeof p.project==='string'&&/^[A-Za-z0-9_-]+$/.test(p.project));
 if(!rotationProjects.length)rotationProjects=[{project:'NC0263',enabled:true}];
 projectIndex=0;
